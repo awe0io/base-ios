@@ -517,7 +517,7 @@ private struct BaseTopBar<Actions: View>: ViewModifier {
             // 系统标题还设着：旁白和返回菜单要用，只是不显示。
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar(removing: .title)
+            .baseHidesSystemTitle()
             .toolbar {
                 titleItem
                 if showsActions {
@@ -562,6 +562,22 @@ struct BaseBarButton: View {
     }
 }
 
+private extension View {
+    /// 不显示系统标题，但旁白和返回菜单还能用。iOS 17 没有直接的写法，用一个空的占住位置。
+    @ViewBuilder
+    func baseHidesSystemTitle() -> some View {
+        if #available(iOS 18, *) {
+            toolbar(removing: .title)
+        } else {
+            toolbar {
+                ToolbarItem(placement: .principal) {
+                    Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}
+
 extension View {
     /// 主页面的顶部栏：左上标题，右上最多两颗按钮，“+”放最后。
     func baseTopBar<Actions: View>(_ title: String, @ViewBuilder actions: () -> Actions) -> some View {
@@ -577,7 +593,7 @@ extension View {
     func baseSubpage(_ title: String) -> some View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar(removing: .title)
+            .baseHidesSystemTitle()
             .toolbar(.hidden, for: .tabBar)
     }
 
