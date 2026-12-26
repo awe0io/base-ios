@@ -4,15 +4,11 @@ import XCTest
 @MainActor
 final class WalkthroughTests: XCTestCase {
     private let app = XCUIApplication()
-    private var theme = "light"
+    /// 深浅由外面切换模拟器，这里只用来给图片起名。
+    private let theme = ProcessInfo.processInfo.environment["THEME"] ?? "light"
 
-    func testLight() { walk("light", .light) }
-    func testDark() { walk("dark", .dark) }
-
-    private func walk(_ name: String, _ appearance: XCUIDevice.Appearance) {
+    func testWalkthrough() {
         continueAfterFailure = true
-        theme = name
-        XCUIDevice.shared.appearance = appearance
 
         launch()
         let call = app.staticTexts["给妈妈打电话"].firstMatch

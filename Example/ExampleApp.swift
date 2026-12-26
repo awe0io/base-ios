@@ -17,7 +17,7 @@ struct ExampleApp: App {
         switch page {
         case "empty":
             NavigationStack {
-                BaseEmptyState(title: "还没有清单", message: "点右上角的“+”新建一个。", systemImage: "checklist")
+                BaseEmptyState(title: "还没有清单", message: "点右上角的“+”新建一个。", systemImage: "list.bullet.rectangle")
                     .background(Color.baseGround)
                     .baseTopBar("清单") {
                         BaseBarButton(title: "添加", systemImage: "plus") {}

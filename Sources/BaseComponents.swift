@@ -1,4 +1,4 @@
-// 共用底子的 iOS 组件。需要 iOS 17 或更高，用 Xcode 26 编译，和 BaseTokens.swift 一起加入工程。
+// 共用底子的 iOS 组件。需要 iOS 17 或更高，用 Xcode 26 或更高编译，和 BaseTokens.swift 一起加入工程。
 
 import SwiftUI
 import UIKit
@@ -39,13 +39,11 @@ struct BaseSection<Content: View>: View {
     }
 }
 
-/// 行与行之间的分隔线，1 个物理像素。
+/// 行与行之间的分隔线，1 点，和系统 List 的一样粗。
 struct BaseDivider: View {
-    @Environment(\.displayScale) private var scale
-
     var body: some View {
         Color.baseLine
-            .frame(height: 1 / max(scale, 1))
+            .frame(height: 1)
             .accessibilityHidden(true)
     }
 }
@@ -656,6 +654,7 @@ extension View {
         listStyle(.insetGrouped)
             .listSectionSpacing(BaseSpace.s6)
             .environment(\.defaultMinListRowHeight, BaseSize.row)
+            .contentMargins(.top, BaseSpace.s4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Color.baseGround)
     }
@@ -666,6 +665,7 @@ extension View {
             .listRowBackground(Color.baseCard)
             .listRowSeparatorTint(Color.baseLine)
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
     }
 
     /// 左滑：删除在最右边，最多再加一个动作。只在 List 里有效。
@@ -799,12 +799,12 @@ struct BaseExampleScreen: View {
                 Text("备份").baseTitle().padding(.horizontal, BaseSpace.s1)
                 VStack(alignment: .leading, spacing: BaseSpace.s3) {
                     if let progress {
-                        BaseStatusCard(title: "照片还差 12 张", reason: "正在备份", systemImage: "photo", trailing: .progress(progress))
+                        BaseStatusCard(title: "照片还差 12 张", reason: "正在备份", systemImage: "camera", trailing: .progress(progress))
                     } else {
                         BaseStatusCard(
                             title: "照片还差 38 张",
                             reason: "网络断开了",
-                            systemImage: "photo",
+                            systemImage: "camera",
                             trailing: .action("继续") { progress = 0.84 }
                         )
                     }
@@ -812,7 +812,7 @@ struct BaseExampleScreen: View {
                 }
                 BaseSection("设置") {
                     Toggle(isOn: $includesPhotos) {
-                        BaseIconLabel(title: "包括照片", systemImage: "photo")
+                        BaseIconLabel(title: "包括照片", systemImage: "camera")
                     }
                     .tint(accent.fill)
                     .baseRowFrame()
@@ -873,7 +873,7 @@ struct BaseExampleTabs: View {
                         }
                     }
             }
-            .tabItem { Label("今天", systemImage: "checklist") }
+            .tabItem { Label("今天", systemImage: "list.bullet") }
 
             NavigationStack {
                 BaseLoadFailed(reason: "网络断开了，连上后再试。", isRetrying: false) {}

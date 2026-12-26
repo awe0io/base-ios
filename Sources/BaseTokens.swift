@@ -1,5 +1,5 @@
 // 共用底子的取值，与 tokens.json 一致。改值时两边一起改。
-// 需要 iOS 17 或更高，用 Xcode 26 编译。
+// 需要 iOS 17 或更高，用 Xcode 26 或更高编译。
 
 import SwiftUI
 import UIKit

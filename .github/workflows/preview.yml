@@ -52,10 +52,16 @@ jobs:
           print(d["udid"])' 2>> out/versions.txt)
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id" -b
-          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-          TEST_RUNNER_SHOTS_DIR="$PWD/out" xcodebuild test-without-building -project Base.xcodeproj -scheme BaseExample \
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --dataNetwork wifi --cellularMode active --cellularBars 4 || true
+          xcrun simctl spawn "$id" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          result=0
+          for theme in light dark; do
+          xcrun simctl ui "$id" appearance "$theme"
+          TEST_RUNNER_THEME="$theme" TEST_RUNNER_SHOTS_DIR="$PWD/out" xcodebuild test-without-building -project Base.xcodeproj -scheme BaseExample \
             -destination "id=$id" -derivedDataPath build/dd -parallel-testing-enabled NO 2>&1 \
-            | tee build/test.log | grep -E 'error:|Test Case|TEST|Executed' | tee out/test.txt
+            | grep -E 'error:|Test Case|TEST|Executed' | tee -a out/test.txt || result=1
+          done
+          exit $result
       - name: Keep the results
         if: always()
         run: |
