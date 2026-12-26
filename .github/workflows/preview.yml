@@ -1,0 +1,61 @@
+name: Preview
+
+# 编译示例 App，在模拟器里点一遍并截图。结果放到 previews 分支。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the project
+        run: |
+          mkdir -p out build
+          { xcodebuild -version; git rev-parse HEAD; } | tee out/versions.txt
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Base.xcodeproj -scheme BaseExample \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/build.log | grep -E 'error:|warning:|BUILD|TEST BUILD' | sort -u | tee out/build.txt
+      - name: Walk through and take screenshots
+        run: |
+          set -o pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          found = [(r, d) for r, ds in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in ds if d["name"].startswith("iPhone")]
+          found.sort(key=lambda x: ([int(n) for n in x[0].split("iOS-")[1].split("-")], x[1]["name"] in ("iPhone 17", "iPhone 18")))
+          r, d = found[-1]
+          print(d["name"], r, file=sys.stderr)
+          print(d["udid"])' 2>> out/versions.txt)
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          TEST_RUNNER_SHOTS_DIR="$PWD/out" xcodebuild test-without-building -project Base.xcodeproj -scheme BaseExample \
+            -destination "id=$id" -derivedDataPath build/dd -parallel-testing-enabled NO 2>&1 \
+            | tee build/test.log | grep -E 'error:|Test Case|TEST|Executed' | tee out/test.txt
+      - name: Keep the results
+        if: always()
+        run: |
+          tail -n 200 build/build.log > out/build-tail.txt || true
+          cd out
+          git init -q -b previews
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Preview for ${GITHUB_SHA::7}"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64)" \
+            push -qf "https://github.com/$GITHUB_REPOSITORY" previews
