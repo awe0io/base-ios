@@ -1,0 +1,12 @@
+Test Case '-[BaseUITests.WalkthroughTests testWalkthrough]' started.
+Test Case '-[BaseUITests.WalkthroughTests testWalkthrough]' passed (201.016 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.016 (201.051) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.016 (201.058) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 201.016 (201.061) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[BaseUITests.WalkthroughTests testWalkthrough]' started.
+Test Case '-[BaseUITests.WalkthroughTests testWalkthrough]' passed (176.275 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 176.275 (176.301) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 176.275 (176.307) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 176.275 (176.312) seconds
+** TEST EXECUTE SUCCEEDED **

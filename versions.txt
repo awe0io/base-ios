@@ -1,0 +1,4 @@
+Xcode 27.3
+Build version 27C47
+947f856aed801806dbfb0ec3687c25c1eac3e807
+27 2 iPhone 17
