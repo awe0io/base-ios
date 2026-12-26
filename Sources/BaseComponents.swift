@@ -116,6 +116,15 @@ struct BaseRowButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - 页面底色
+
+extension View {
+    /// 页面底色。一直铺到键盘后面，键盘的圆角旁边才不会露出白边。
+    func baseBackground() -> some View {
+        background { Color.baseGround.ignoresSafeArea() }
+    }
+}
+
 // MARK: - 单选
 
 /// 点开系统菜单来单选，选完立即生效。
@@ -656,7 +665,7 @@ extension View {
             .environment(\.defaultMinListRowHeight, BaseSize.row)
             .contentMargins(.top, BaseSpace.s4, for: .scrollContent)
             .scrollContentBackground(.hidden)
-            .background(Color.baseGround)
+            .baseBackground()
     }
 
     /// 加在 List 的每一行上，行里照常用 BaseRow。
@@ -831,7 +840,7 @@ struct BaseExampleScreen: View {
             .frame(maxWidth: BaseSize.page)
             .frame(maxWidth: .infinity)
         }
-        .background(Color.baseGround)
+        .baseBackground()
         .baseToast($toast)
         .baseDock(
             primary: BaseDockAction(title: "立即备份") {
@@ -877,7 +886,7 @@ struct BaseExampleTabs: View {
 
             NavigationStack {
                 BaseLoadFailed(reason: "网络断开了，连上后再试。", isRetrying: false) {}
-                    .background(Color.baseGround)
+                    .baseBackground()
                     .baseTopBar("日历")
             }
             .tabItem { Label("日历", systemImage: "calendar") }

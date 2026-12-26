@@ -21,6 +21,11 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["删除"].firstMatch, "左滑的删除")
         expect(app.buttons["撤销"].firstMatch, "撤销")
         shot("03-undo")
+        launch()
+
+        // 小条只停 5 秒，截图太慢，所以重新来一遍再点撤销。
+        row("给妈妈打电话").swipeLeft(velocity: .slow)
+        tap(app.buttons["删除"].firstMatch, "左滑的删除")
         tap(app.buttons["撤销"].firstMatch, "撤销")
         expect(call, "撤销后回来的那一行")
 
@@ -32,9 +37,11 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["搜索"].firstMatch, "放大镜")
         let field = app.searchFields.firstMatch
         expect(field, "搜索框")
-        expect(app.keyboards.firstMatch, "键盘自动弹出")
-        shot("05-search")
+        expect(app.keyboards.keys.firstMatch, "键盘自动弹出")
         if field.exists {
+            let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+            XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 20), .completed, "搜索框应该自动获得焦点")
+            shot("05-search")
             field.typeText("房")
             expect(app.staticTexts["交房租"].firstMatch, "搜索结果")
             XCTAssertFalse(app.staticTexts["取快递"].firstMatch.isHittable, "不相关的结果应该被筛掉")

@@ -18,7 +18,7 @@ struct ExampleApp: App {
         case "empty":
             NavigationStack {
                 BaseEmptyState(title: "还没有清单", message: "点右上角的“+”新建一个。", systemImage: "list.bullet.rectangle")
-                    .background(Color.baseGround)
+                    .baseBackground()
                     .baseTopBar("清单") {
                         BaseBarButton(title: "添加", systemImage: "plus") {}
                     }
@@ -26,7 +26,7 @@ struct ExampleApp: App {
         case "loading":
             NavigationStack {
                 ScrollView { BaseSkeletonRows().padding(BaseSpace.s4) }
-                    .background(Color.baseGround)
+                    .baseBackground()
                     .baseTopBar("清单")
             }
         default:
